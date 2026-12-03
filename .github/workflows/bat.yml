@@ -12,3 +12,10 @@ jobs:
           $p = Start-Process cmd.exe -ArgumentList "/c","x\LaptopApps\Update.bat" -PassThru
           Start-Sleep -Seconds 20
           foreach ($n in "ClipVault","ClockStudio","DesktopWidgets","KbdLight","MenuStudio","PCCare") { Write-Host "RESULT $n running=$([bool](Get-Process $n -ErrorAction SilentlyContinue))" }
+          Write-Host "---- Run entries after Update.bat"
+          $r = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+          foreach ($n in "ClipVault","ClockStudio","DesktopWidgets","KbdLight","MenuStudio","PCCare") { $v = $r.$n; Write-Host "RESULT run-entry $n = [$v]" }
+          $ap = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
+          foreach ($n in "ClipVault","ClockStudio","DesktopWidgets","KbdLight","MenuStudio","PCCare") { $v = $ap.$n; Write-Host "RESULT approved $n = $(if ($v) { [BitConverter]::ToString($v) } else { 'none' })" }
+          Start-Sleep 20
+          Get-Process ClipVault,ClockStudio,DesktopWidgets,KbdLight,MenuStudio,PCCare | ForEach-Object { Write-Host "RESULT mem $($_.ProcessName) ws=$([math]::Round($_.WorkingSet64/1MB,1))MB private=$([math]::Round($_.PrivateMemorySize64/1MB,1))MB" }
