@@ -1,0 +1,14 @@
+name: bat
+on: workflow_dispatch
+jobs:
+  b:
+    runs-on: windows-latest
+    steps:
+      - shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/younes-widgets-dev/laptop-apps/releases/download/latest/LaptopApps-test.zip -OutFile t.zip
+          Expand-Archive t.zip -DestinationPath x
+          Get-Content x\LaptopApps\Update.bat
+          $p = Start-Process cmd.exe -ArgumentList "/c","x\LaptopApps\Update.bat" -PassThru
+          Start-Sleep -Seconds 20
+          foreach ($n in "ClipVault","ClockStudio","DesktopWidgets","KbdLight","MenuStudio","PCCare") { Write-Host "RESULT $n running=$([bool](Get-Process $n -ErrorAction SilentlyContinue))" }
